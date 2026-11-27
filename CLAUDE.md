@@ -3781,3 +3781,10 @@ domain in Vercel and the DNS record), or the card links nowhere; set `data-launc
 off in `landing.html`, so it's never marked NEW again (the rule of three had already dropped it). NEW now shows on
 Nightreader, Rainfaller and Trainchecker. Checked: `npm run check` (13), build; `/landing.html` in Chromium at 1200px
 and 390px with touch: those three tags only, no errors, no sideways scroll. Screenshots sent to John before merging.
+
+## House style §7: a Home Screen icon and short name for every tool (2026-11-27, docs only, straight to `main`)
+
+From Trainchecker (live there the same day): iPhones ignore an SVG favicon for "Add to Home Screen" and offer the
+whole search title as the name. §7 now asks every tool for a 180×180 `apple-touch-icon.png` and an
+`apple-mobile-web-app-title`, with how to draw and show the options; §16 step 8 names the Home Screen icon. Clockmaker,
+Backtimer, the baish.net page and the other tools don't have one yet. Re-copied to Trainchecker.
