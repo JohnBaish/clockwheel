@@ -3788,3 +3788,7 @@ From Trainchecker (live there the same day): iPhones ignore an SVG favicon for "
 whole search title as the name. §7 now asks every tool for a 180×180 `apple-touch-icon.png` and an
 `apple-mobile-web-app-title`, with how to draw and show the options; §16 step 8 names the Home Screen icon. Clockmaker,
 Backtimer, the baish.net page and the other tools don't have one yet. Re-copied to Trainchecker.
+
+## November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
+
+Clockmaker, Backtimer and the baish.net page each get a Home Screen icon (`public/apple-touch-icon-*.png`, from `design/home-icons/`, John's choices; Backtimer at ten to two), a short name and a manifest (`public/manifest-*.webmanifest`, start "/"), so "Add to Home Screen" on an iPhone offers "Clockmaker", "Backtimer" or "baish.net" and opens the front page. Tried first on Trainchecker, where the name line alone didn't work on John's iPhone and the manifest did. Checks and build clean. Not checked: a real iPhone.

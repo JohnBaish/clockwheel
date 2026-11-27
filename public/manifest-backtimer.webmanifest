@@ -1,0 +1,15 @@
+{
+  "name": "Backtimer",
+  "short_name": "Backtimer",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5ead8",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-backtimer.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "name": "baish.net",
+  "short_name": "baish.net",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f5ead8",
+  "icons": [
+    {
+      "src": "/apple-touch-icon-baish.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
