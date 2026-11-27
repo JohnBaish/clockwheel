@@ -24,9 +24,12 @@ function toSquare(svg) {
   fs.mkdirSync(path.join(here, 'png'), { recursive: true })
   for (const f of fs.readdirSync(path.join(here, 'favicons')).filter(f => f.endsWith('.svg'))) {
     const name = f.replace('.svg', '')
+    let src = fs.readFileSync(path.join(here, 'favicons', f), 'utf8')
+    // Backtimer (John, November 27th 2026): hands mirrored, ten to two rather than ten past ten
+    if (name === 'backtimer') src = src.replace('x2="15.3"', 'x2="32.7"').replace('x2="36.1"', 'x2="11.9"')
     const svg = name === 'trainchecker'
       ? null // Trainchecker's is already live; use it as it is
-      : toSquare(fs.readFileSync(path.join(here, 'favicons', f), 'utf8'))
+      : toSquare(src)
     const out = path.join(here, 'png', name + '.png')
     if (!svg) { fs.copyFileSync(path.join(here, '../../../trainchecker/public/apple-touch-icon.png'), out); continue }
     fs.writeFileSync(path.join(here, 'png', name + '.svg'), svg)
