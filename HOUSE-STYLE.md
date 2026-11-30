@@ -271,6 +271,17 @@ cards, headings with what follows them, and any self-contained section whole
 across pages (`break-inside: avoid`, `break-after: avoid`); a long table may
 still split between rows.
 
+**Folds:** anything that opens and closes with a tap (an HTML `<details>`)
+has an arrow that says so: pointing down means "there's a fold here you can
+open", pointing up means "it's open; tap here to close it". Agree the arrow
+with John for each site; a good starting point is the chevron (two strokes
+meeting at a point, like "⌄") used by Trainchecker and Riverwatcher, in place
+of the browser's own triangle, in the fold's own text colour and at about
+the size of its text. Where it sits can vary: after the label in
+Trainchecker, before it in Riverwatcher. Folds inside folds use the same
+arrow. Pattern: `details > summary::before` in Riverwatcher's
+`src/styles/global.css`. (John, November 30th 2026.)
+
 ## 6. Phones (≤720px)
 
 Every screen must work on a 390px-wide phone with no sideways scrolling.

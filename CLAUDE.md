@@ -3792,3 +3792,9 @@ Backtimer, the baish.net page and the other tools don't have one yet. Re-copied 
 ## November 27th 2026: a Home Screen icon, short name and manifest; live (`main`; Claude Code)
 
 Clockmaker, Backtimer and the baish.net page each get a Home Screen icon (`public/apple-touch-icon-*.png`, from `design/home-icons/`, John's choices; Backtimer at ten to two), a short name and a manifest (`public/manifest-*.webmanifest`, start "/"), so "Add to Home Screen" on an iPhone offers "Clockmaker", "Backtimer" or "baish.net" and opens the front page. Tried first on Trainchecker, where the name line alone didn't work on John's iPhone and the manifest did. Checks and build clean. Not checked: a real iPhone.
+
+## November 30th 2026: House style §5: fold arrows (docs only, straight to `main`; Claude Code)
+
+From Riverwatcher (John): every fold's arrow says what it does: pointing down, a fold you can open; pointing up, open, tap
+to close. Agree the arrow per site; the chevron used by Trainchecker and Riverwatcher is the starting point. New
+"Folds" paragraph in §5. Re-copied to Riverwatcher; the other tools get it with their next re-copy. No app code changed.
