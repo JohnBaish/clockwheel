@@ -3813,3 +3813,11 @@ file covers the iPhone app, where repo skills may not show as slash commands. Sc
 from John's "Weekly usage targets" table (Thursday 06:00 7%, Saturday 07:00 37%, Tuesday 13:00 85%, etc.), all
 matching. Not checked: `/pace` in the desktop Code tab and on the iPhone. Merged straight to `main` at John's request,
 since that's the only way to try it; no app code changed, so nothing visible on the sites.
+
+**Same day, at John's request:** the reply is now two lines in whole numbers. The second line gives
+the points more or less than the target and the time the plan was, or will be, at John's figure
+("8 points less than the target: where the plan had you yesterday at 2.30pm"), to the nearest
+quarter of an hour. The "active hours in hand" figure was dropped (it measured the plan's
+timetable, not Claude usage), as was the "% left" line. The script now writes the reply itself.
+Checked: targets still match the table; less, more, on target, overnight, Wednesday either side of
+the reset, and bad input.

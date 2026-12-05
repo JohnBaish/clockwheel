@@ -27,20 +27,20 @@ Claude Code can't read the usage figure itself, so John types it in: `/pace 41` 
    node .claude/skills/pace/pace.mjs <number>
    ```
 
-   (Run it from the repo's top folder.) It prints one line of JSON: `now`, `used`,
-   `target`, `targetRounded` (the figure in John's table), `difference` (positive means
-   more used than the target), `activeHoursDifference`, `verdict`, `activeHoursLeft`
-   and `percentLeft`. `NEED_NUMBER` means the number was missing or not 0 to 100: ask
-   again. Never work the figures out in your head instead of running the script.
-3. Reply in three short lines, British spelling, nothing else:
+   (Run it from the repo's top folder.) It prints one line of JSON: `verdict` and
+   `reply`. `NEED_NUMBER` means the number was missing or not 0 to 100: ask again.
+   Never work the figures out in your head instead of running the script.
+3. Give `reply` exactly as it is, and nothing else. It's two lines, all whole numbers:
 
-   > **Saturday 07:41.** Target now: 37% (37.2%). You've used 41%.
-   > That's 3.8 points more than the target: about 4.2 active hours ahead of the plan.
-   > 59% left for the 70.3 active hours until Wednesday 14:00.
+   > **Saturday 07:49.** Target now: 37%. You've used 29%.
+   > 8 points less than the target: where the plan had you yesterday at 2.30pm.
 
-   - `less than target`: "…points less than the target: about N active hours in hand."
-   - `on target` (within one point): "Right on target."
-   - Use "more than" and "less than", never "over" or "under".
+   - Used more than the target: "…points more than the target: where the plan has you
+     today at 4.30pm." (a time still to come).
+   - The same whole number as the target: "Right on target."
+   - The time is when the plan's target was, or will be, the figure John has used,
+     rounded to the nearest quarter of an hour, never between 10pm and 6am. The day
+     reads "today", "yesterday", "tomorrow", "on Thursday", or "last"/"next Wednesday".
 
 Don't change any files, don't log anything in CLAUDE.md, and don't add advice unless
 John asks. If he says the reset day or the active hours have changed, the settings are

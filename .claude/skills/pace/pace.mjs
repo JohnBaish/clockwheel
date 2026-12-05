@@ -2,12 +2,14 @@
 // Usage: node pace.mjs <percent used> [YYYY-MM-DDTHH:MM London time, for testing]
 // The week resets on Wednesday at 14:00 UK time. Only 06:00 to 22:00 counts
 // ("active hours", 16 a day, 112 a week); overnight the target stands still.
+// Prints one line of JSON; "reply" is the finished two-line answer.
 
 const RESET_DAY = 3; // Wednesday (Sunday = 0)
 const RESET_HOUR = 14;
 const DAY_START = 6;
 const DAY_END = 22;
 const ACTIVE_MINUTES = 7 * (DAY_END - DAY_START) * 60; // 6720 = 112 hours
+const ROUND_TO = 15; // the matching time is given to the nearest quarter of an hour
 
 const arg = (process.argv[2] ?? '').replace('%', '').trim();
 const used = Number(arg);
@@ -32,34 +34,79 @@ const [y, mo, d, h, mi] = process.argv[3]
 
 // Work in "wall-clock milliseconds" (UTC maths on London's local figures).
 // The clocks change at 01:00/02:00, outside active hours, so this is exact.
-const MIN = 60_000, DAY = 86_400_000;
+const MIN = 60_000, HOUR = 3_600_000, DAY = 86_400_000;
 const now = Date.UTC(y, mo - 1, d, h, mi);
 const dow = new Date(now).getUTCDay();
 let reset = Date.UTC(y, mo - 1, d - ((dow - RESET_DAY + 7) % 7), RESET_HOUR);
 if (reset > now) reset -= 7 * DAY;
+const nextReset = reset + 7 * DAY;
 
-let activeMs = 0;
-for (let day = reset - (reset % DAY); day <= now; day += DAY) {
-  const from = Math.max(day + DAY_START * 3_600_000, reset);
-  const to = Math.min(day + DAY_END * 3_600_000, now);
-  if (to > from) activeMs += to - from;
+// The active stretches of this week, in order: [from, to] for each day.
+const stretches = [];
+for (let day = reset - (reset % DAY); day < nextReset; day += DAY) {
+  const from = Math.max(day + DAY_START * HOUR, reset);
+  const to = Math.min(day + DAY_END * HOUR, nextReset);
+  if (to > from) stretches.push([from, to]);
 }
+
+// Target now: share of the week's active minutes gone by.
+let activeMs = 0;
+for (const [from, to] of stretches) activeMs += Math.max(0, Math.min(to, now) - from);
 const target = (activeMs / MIN / ACTIVE_MINUTES) * 100;
 const diff = used - target; // positive = more used than planned
-const hoursPerPoint = 112 / 100;
+
+// When the plan's target is (or was) equal to the figure used.
+function whenPlanReaches(percent) {
+  let left = (percent / 100) * ACTIVE_MINUTES * MIN;
+  for (const [from, to] of stretches) {
+    if (left <= to - from) {
+      let t = Math.round((from + left) / (ROUND_TO * MIN)) * ROUND_TO * MIN;
+      return Math.min(Math.max(t, from), to); // never outside that day's active hours
+    }
+    left -= to - from;
+  }
+  return nextReset;
+}
 
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const pad = (n) => String(n).padStart(2, '0');
-const hrs = (x) => (Math.round(x * 10) / 10).toString();
 
-console.log(JSON.stringify({
-  now: `${days[dow]} ${pad(h)}:${pad(mi)}`,
-  used: +used.toFixed(1),
-  target: +target.toFixed(1),
-  targetRounded: Math.floor(target + 0.5),
-  difference: +diff.toFixed(1),
-  activeHoursDifference: hrs(Math.abs(diff) * hoursPerPoint),
-  verdict: Math.abs(diff) < 1 ? 'on target' : diff > 0 ? 'more than target' : 'less than target',
-  activeHoursLeft: hrs(112 - activeMs / 3_600_000),
-  percentLeft: +(100 - used).toFixed(1),
-}));
+// House style times: "2.30pm", "4pm", "midday".
+function clock(t) {
+  const dt = new Date(t), hh = dt.getUTCHours(), mm = dt.getUTCMinutes();
+  if (hh === 12 && mm === 0) return 'midday';
+  const h12 = hh % 12 === 0 ? 12 : hh % 12;
+  return `${h12}${mm ? '.' + pad(mm) : ''}${hh < 12 ? 'am' : 'pm'}`;
+}
+function dayWord(t) {
+  const gap = Math.round((t - (t % DAY) - (now - (now % DAY))) / DAY);
+  const name = days[new Date(t).getUTCDay()];
+  if (gap === 0) return 'today';
+  if (gap === -1) return 'yesterday';
+  if (gap === 1) return 'tomorrow';
+  if (gap === -7) return `last ${name}`;
+  if (gap === 7) return `next ${name}`;
+  return `on ${name}`;
+}
+
+// Judge by the whole numbers shown, so the two lines always agree.
+const pts = Math.abs(Math.round(target) - Math.round(used));
+const ptsText = `${pts} point${pts === 1 ? '' : 's'}`;
+let verdict, second;
+if (pts === 0) {
+  verdict = 'on target';
+  second = 'Right on target.';
+} else {
+  const when = whenPlanReaches(used);
+  const at = `${dayWord(when)} at ${clock(when)}`;
+  if (diff > 0) {
+    verdict = 'more than target';
+    second = `${ptsText} more than the target: where the plan has you ${at}.`;
+  } else {
+    verdict = 'less than target';
+    second = `${ptsText} less than the target: where the plan had you ${at}.`;
+  }
+}
+const first = `**${days[dow]} ${pad(h)}:${pad(mi)}.** Target now: ${Math.round(target)}%. You've used ${Math.round(used)}%.`;
+
+console.log(JSON.stringify({ verdict, reply: `${first}\n${second}` }));
