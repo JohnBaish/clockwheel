@@ -71,10 +71,11 @@ function whenPlanReaches(percent) {
 const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
 const pad = (n) => String(n).padStart(2, '0');
 
-// House style times: "2.30pm", "4pm", "midday".
+// House style times: "2.30pm", "4pm", "midday", "midnight".
 function clock(t) {
   const dt = new Date(t), hh = dt.getUTCHours(), mm = dt.getUTCMinutes();
   if (hh === 12 && mm === 0) return 'midday';
+  if (hh === 0 && mm === 0) return 'midnight';
   const h12 = hh % 12 === 0 ? 12 : hh % 12;
   return `${h12}${mm ? '.' + pad(mm) : ''}${hh < 12 ? 'am' : 'pm'}`;
 }
@@ -110,6 +111,6 @@ if (pts === 0) {
     rest = `${usedText}, ${ptsText} less than the target, which is where the plan had you ${at}.`;
   }
 }
-const reply = `**${days[dow]} ${pad(h)}:${pad(mi)}.** Target now: ${Math.round(target)}%. ${rest}`;
+const reply = `**${days[dow]} ${clock(now)}.** Target now: ${Math.round(target)}%. ${rest}`;
 
 console.log(JSON.stringify({ verdict, reply }));

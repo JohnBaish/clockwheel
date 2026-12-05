@@ -3825,3 +3825,4 @@ the reset, and bad input.
 **Then (same day):** one paragraph, John's wording: "**Saturday 08:12.** Target now: 38%. You've used 30%,
 eight points less than the target, which is where the plan had you yesterday at 3.30pm." Points follow the
 number rule (one to nine as words). Checked: less, more, on target, one point, 18 points, before the reset.
+**Then:** the time at the start in house style too ("**Saturday 8.12am.**"; "midday", "midnight").

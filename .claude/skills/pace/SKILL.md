@@ -32,13 +32,14 @@ Claude Code can't read the usage figure itself, so John types it in: `/pace 41` 
    Never work the figures out in your head instead of running the script.
 3. Give `reply` exactly as it is, and nothing else. It's one paragraph, all whole numbers:
 
-   > **Saturday 08:12.** Target now: 38%. You've used 30%, eight points less than the
+   > **Saturday 8.12am.** Target now: 38%. You've used 30%, eight points less than the
    > target, which is where the plan had you yesterday at 3.30pm.
 
    - Used more than the target: "…eight points more than the target, which is where the
      plan has you today at 5.30pm." (a time still to come).
    - The same whole number as the target: "You've used 38%, right on target."
    - Points follow the house number rule: one to nine as words, 10 and above as digits.
+   - Times follow the house style: "8.12am", "3.30pm", "4pm", "midday", "midnight".
    - The time is when the plan's target was, or will be, the figure John has used,
      rounded to the nearest quarter of an hour, never between 10pm and 6am. The day
      reads "today", "yesterday", "tomorrow", "on Thursday", or "last"/"next Wednesday".
