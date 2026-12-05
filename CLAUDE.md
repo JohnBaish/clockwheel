@@ -7,6 +7,10 @@ the time they were written; they're deliberately not rewritten.)
 
 **Project tracker:** when something significant changes (a stage finished, a decision made, something goes live or is parked), update the relevant files (`clockmaker.md`, `backtimer.md` or `baish-net-hub.md`) and their lines in `INDEX.md` in `JohnBaish/baish.net-directory`, following that repo's README, straight to its `main` (John's standing permission, even when this session was given its own branch). Before committing there, run `node site/check-tracker.mjs` in that repo and fix anything it lists.
 
+**Pace check:** if John types `/pace` with a number (e.g. `/pace 41`), or just "pace 41" when the slash
+command isn't offered (as on the iPhone app), follow `.claude/skills/pace/SKILL.md`. It compares his weekly
+Claude usage with his weekly targets. Nothing to do with the websites.
+
 **Starting a new tool in the same style (e.g. Flowcharter)? Read
 `HOUSE-STYLE.md` first** — the shared design system, phone rules, privacy
 wording, hosting and ways of working, in one short file.
@@ -3798,3 +3802,14 @@ Clockmaker, Backtimer and the baish.net page each get a Home Screen icon (`publi
 From Riverwatcher (John): every fold's arrow says what it does: pointing down, a fold you can open; pointing up, open, tap
 to close. Agree the arrow per site; the chevron used by Trainchecker and Riverwatcher is the starting point. New
 "Folds" paragraph in §5. Re-copied to Riverwatcher; the other tools get it with their next re-copy. No app code changed.
+
+## December 5th 2026: a `/pace` command for John's weekly Claude usage (`main`; Claude chat)
+
+Not part of any website. `.claude/skills/pace/` (SKILL.md plus `pace.mjs`): John types `/pace 41` with the
+percentage of his weekly limit used, and gets the target for the current UK time from his plan (reset Wednesday
+14:00, only 06:00 to 22:00 counts, 112 active hours, flat overnight), the difference in points and in active hours,
+and what's left. Lives here because every Code session John opens includes this repo; a pointer near the top of this
+file covers the iPhone app, where repo skills may not show as slash commands. Script checked against nine figures
+from John's "Weekly usage targets" table (Thursday 06:00 7%, Saturday 07:00 37%, Tuesday 13:00 85%, etc.), all
+matching. Not checked: `/pace` in the desktop Code tab and on the iPhone. Merged straight to `main` at John's request,
+since that's the only way to try it; no app code changed, so nothing visible on the sites.
