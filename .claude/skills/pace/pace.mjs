@@ -2,7 +2,7 @@
 // Usage: node pace.mjs <percent used> [YYYY-MM-DDTHH:MM London time, for testing]
 // The week resets on Wednesday at 14:00 UK time. Only 06:00 to 22:00 counts
 // ("active hours", 16 a day, 112 a week); overnight the target stands still.
-// Prints one line of JSON; "reply" is the finished two-line answer.
+// Prints one line of JSON; "reply" is the finished one-paragraph answer.
 
 const RESET_DAY = 3; // Wednesday (Sunday = 0)
 const RESET_HOUR = 14;
@@ -89,24 +89,27 @@ function dayWord(t) {
   return `on ${name}`;
 }
 
-// Judge by the whole numbers shown, so the two lines always agree.
+// Judge by the whole numbers shown, so the figures and the wording always agree.
 const pts = Math.abs(Math.round(target) - Math.round(used));
-const ptsText = `${pts} point${pts === 1 ? '' : 's'}`;
-let verdict, second;
+// House number rule: one to nine as words, 10 and above as digits.
+const WORDS = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+const ptsText = `${pts < 10 ? WORDS[pts] : pts} point${pts === 1 ? '' : 's'}`;
+const usedText = `You've used ${Math.round(used)}%`;
+let verdict, rest;
 if (pts === 0) {
   verdict = 'on target';
-  second = 'Right on target.';
+  rest = `${usedText}, right on target.`;
 } else {
   const when = whenPlanReaches(used);
   const at = `${dayWord(when)} at ${clock(when)}`;
   if (diff > 0) {
     verdict = 'more than target';
-    second = `${ptsText} more than the target: where the plan has you ${at}.`;
+    rest = `${usedText}, ${ptsText} more than the target, which is where the plan has you ${at}.`;
   } else {
     verdict = 'less than target';
-    second = `${ptsText} less than the target: where the plan had you ${at}.`;
+    rest = `${usedText}, ${ptsText} less than the target, which is where the plan had you ${at}.`;
   }
 }
-const first = `**${days[dow]} ${pad(h)}:${pad(mi)}.** Target now: ${Math.round(target)}%. You've used ${Math.round(used)}%.`;
+const reply = `**${days[dow]} ${pad(h)}:${pad(mi)}.** Target now: ${Math.round(target)}%. ${rest}`;
 
-console.log(JSON.stringify({ verdict, reply: `${first}\n${second}` }));
+console.log(JSON.stringify({ verdict, reply }));

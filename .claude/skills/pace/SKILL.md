@@ -30,14 +30,15 @@ Claude Code can't read the usage figure itself, so John types it in: `/pace 41` 
    (Run it from the repo's top folder.) It prints one line of JSON: `verdict` and
    `reply`. `NEED_NUMBER` means the number was missing or not 0 to 100: ask again.
    Never work the figures out in your head instead of running the script.
-3. Give `reply` exactly as it is, and nothing else. It's two lines, all whole numbers:
+3. Give `reply` exactly as it is, and nothing else. It's one paragraph, all whole numbers:
 
-   > **Saturday 07:49.** Target now: 37%. You've used 29%.
-   > 8 points less than the target: where the plan had you yesterday at 2.30pm.
+   > **Saturday 08:12.** Target now: 38%. You've used 30%, eight points less than the
+   > target, which is where the plan had you yesterday at 3.30pm.
 
-   - Used more than the target: "…points more than the target: where the plan has you
-     today at 4.30pm." (a time still to come).
-   - The same whole number as the target: "Right on target."
+   - Used more than the target: "…eight points more than the target, which is where the
+     plan has you today at 5.30pm." (a time still to come).
+   - The same whole number as the target: "You've used 38%, right on target."
+   - Points follow the house number rule: one to nine as words, 10 and above as digits.
    - The time is when the plan's target was, or will be, the figure John has used,
      rounded to the nearest quarter of an hour, never between 10pm and 6am. The day
      reads "today", "yesterday", "tomorrow", "on Thursday", or "last"/"next Wednesday".
