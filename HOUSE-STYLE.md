@@ -852,3 +852,9 @@ WhatsApp its own preview card from the link-preview tags (§7). Android's
 Gmail leaves the subject empty whatever is sent. An iPhone can report a
 share as cancelled when it went, so a cancelled share shows nothing rather
 than an error.
+
+**Found later (John, 2026-12-15, Trainchecker):** on an iPhone, the
+WhatsApp contacts suggested along the top of the share sheet send only the
+picture and the link, dropping the sentence; the WhatsApp app icon in the
+row below keeps the sentence as the caption. Nothing a page can change, so
+not a bug to chase.

@@ -3826,3 +3826,9 @@ the reset, and bad input.
 eight points less than the target, which is where the plan had you yesterday at 3.30pm." Points follow the
 number rule (one to nine as words). Checked: less, more, on target, one point, 18 points, before the reset.
 **Then:** the time at the start in house style too ("**Saturday 8.12am.**"; "midday", "midnight").
+
+## December 15th 2026: House style §17: WhatsApp's contact shortcuts drop the sentence (docs only, straight to `main`; Claude Code)
+
+Found by John sharing Trainchecker's new "Share this train" picture: on an iPhone, the WhatsApp contacts along the top of
+the share sheet send only the picture and link; the WhatsApp app icon keeps the sentence. Added to §17's test findings so
+it isn't chased as a bug. No app code changed. Re-copied to Trainchecker; the other tools get it with their next re-copy.
