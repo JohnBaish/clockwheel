@@ -1,7 +1,9 @@
 import type { Segment } from '../data/segments';
 import type { Category, CategoryId } from '../data/categories';
 import type { Clock } from '../data/clocks';
-import { clockOf, dur } from './time';
+import { clockOf, dur, wrapHour } from './time';
+import type { BacktimedItem } from '../data/backtimer';
+import { isHomeScreenApp, type ShareWords } from './homeScreen';
 import caprasimo400 from '@fontsource/caprasimo/files/caprasimo-latin-400-normal.woff2?url';
 import caprasimo400Ext from '@fontsource/caprasimo/files/caprasimo-latin-ext-400-normal.woff2?url';
 import figtree600 from '@fontsource/figtree/files/figtree-latin-600-normal.woff2?url';
@@ -12,6 +14,7 @@ import figtree700Ext from '@fontsource/figtree/files/figtree-latin-ext-700-norma
 const BG = '#f5ead8';
 const INK = '#201e1d';
 const MUTED = '#645c50';
+const ACCENT = '#8c491a'; // --color-accent-700, as on screen
 const HEADING_FONT = '"Caprasimo", system-ui, sans-serif';
 const BODY_FONT = '"Figtree", system-ui, sans-serif';
 
@@ -25,10 +28,25 @@ function roundRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: numbe
   ctx.closePath();
 }
 
+export type Delivered = 'copied' | 'downloaded' | 'shared' | 'cancelled';
+
 /** Clipboard image writes aren't universally reliable (older browsers, and
  *  Safari can be fussy about timing) — if it fails or isn't supported, fall
- *  back to a plain file download rather than silently doing nothing. */
-async function deliver(blob: Blob, filename: string): Promise<'copied' | 'downloaded'> {
+ *  back to a plain file download rather than silently doing nothing. In the
+ *  Home Screen version, with `words`, the picture goes to the phone's share
+ *  sheet instead (December 17th 2026). */
+async function deliver(blob: Blob, filename: string, words?: ShareWords): Promise<Delivered> {
+  if (words && isHomeScreenApp()) {
+    const file = new File([blob], filename, { type: 'image/png' });
+    if (navigator.canShare?.({ files: [file] })) {
+      try {
+        await navigator.share({ files: [file], ...words });
+        return 'shared';
+      } catch (e) {
+        if ((e as Error).name === 'AbortError') return 'cancelled';
+      }
+    }
+  }
   try {
     if (typeof ClipboardItem !== 'undefined' && navigator.clipboard && 'write' in navigator.clipboard) {
       await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
@@ -90,7 +108,7 @@ async function toDataUrl(url: string): Promise<string> {
 }
 
 let fontFaceCss: Promise<string> | null = null;
-function clockFontFaces(): Promise<string> {
+export function clockFontFaces(): Promise<string> {
   fontFaceCss ??= Promise.all(CLOCK_FONTS.map(async (f) =>
     `@font-face{font-family:'${f.family}';font-style:normal;font-weight:${f.weight};unicode-range:${f.range};` +
     `src:url(${await toDataUrl(f.url)}) format('woff2');}`,
@@ -104,7 +122,7 @@ function clockFontFaces(): Promise<string> {
 /** Rasterizes the clock face's own SVG to a PNG — the clipboard only takes
  *  raster images, not vector markup, so the SVG has to be drawn onto a
  *  canvas first. */
-export async function copyClockImage(svg: SVGSVGElement, filename: string): Promise<'copied' | 'downloaded'> {
+export async function copyClockImage(svg: SVGSVGElement, filename: string, words?: ShareWords): Promise<Delivered> {
   const scale = 2;
   const vb = svg.viewBox.baseVal;
   const width = vb && vb.width ? vb.width : svg.clientWidth;
@@ -130,7 +148,7 @@ export async function copyClockImage(svg: SVGSVGElement, filename: string): Prom
     ctx.fillStyle = BG;
     ctx.fillRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-    return deliver(await canvasToBlob(canvas), filename);
+    return deliver(await canvasToBlob(canvas), filename, words);
   } finally {
     URL.revokeObjectURL(url);
   }
@@ -156,7 +174,8 @@ export async function copyListImage(
   clock: Clock,
   categories: Record<CategoryId, Category>,
   filename: string,
-): Promise<'copied' | 'downloaded'> {
+  words?: ShareWords,
+): Promise<Delivered> {
   const scale = 2;
   const height = HEADER_H + Math.max(1, rows.length) * ROW_H + 24;
 
@@ -224,5 +243,69 @@ export async function copyListImage(
     ctx.fillText(dur(s.d), COL_DUR, textY);
   });
 
-  return deliver(await canvasToBlob(canvas), filename);
+  return deliver(await canvasToBlob(canvas), filename, words);
+}
+
+/** Backtimer's list as a picture, for the Home Screen version, which can't
+ *  print (December 17th 2026): the out-time, then each item's start, name and
+ *  duration in the order shown on screen, in the same style as the clock's
+ *  list picture. A start in the hour before is in the accent colour, as on
+ *  screen. */
+export async function shareBacktimerImage(
+  rows: BacktimedItem[],
+  outTime: number,
+  filename: string,
+  words: ShareWords,
+): Promise<Delivered> {
+  const scale = 2;
+  const B_START = 24, B_NAME = B_START + 90, B_DUR = B_NAME + 440, WIDTH = B_DUR + 80 + 24;
+  const height = HEADER_H + Math.max(1, rows.length) * ROW_H + 24;
+  const canvas = document.createElement('canvas');
+  canvas.width = WIDTH * scale;
+  canvas.height = height * scale;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas is not supported in this browser.');
+  ctx.scale(scale, scale);
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, WIDTH, height);
+  ctx.textBaseline = 'alphabetic';
+
+  ctx.fillStyle = INK;
+  ctx.font = `400 22px ${HEADING_FONT}`;
+  ctx.fillText(`Backtimer · out at ${dur(outTime)}`, 24, 36);
+
+  ctx.font = `700 11px ${BODY_FONT}`;
+  ctx.fillStyle = MUTED;
+  const headerBaseline = HEADER_H - 12;
+  ctx.fillText('STARTS', B_START, headerBaseline);
+  ctx.fillText('ITEM', B_NAME, headerBaseline);
+  ctx.fillText('DUR', B_DUR, headerBaseline);
+  ctx.strokeStyle = 'rgba(32,30,29,.15)';
+  ctx.beginPath();
+  ctx.moveTo(24, HEADER_H - 2);
+  ctx.lineTo(WIDTH - 24, HEADER_H - 2);
+  ctx.stroke();
+
+  rows.forEach((it, i) => {
+    const y = HEADER_H + i * ROW_H;
+    const textY = y + ROW_H / 2 + 4;
+    ctx.strokeStyle = 'rgba(32,30,29,.08)';
+    ctx.beginPath();
+    ctx.moveTo(24, y + ROW_H);
+    ctx.lineTo(WIDTH - 24, y + ROW_H);
+    ctx.stroke();
+
+    ctx.font = `700 13px ${BODY_FONT}`;
+    ctx.fillStyle = it.start < 0 ? ACCENT : MUTED;
+    ctx.fillText(dur(wrapHour(it.start)), B_START, textY);
+
+    ctx.font = `600 13px ${BODY_FONT}`;
+    ctx.fillStyle = INK;
+    ctx.fillText(it.n, B_NAME, textY, B_DUR - B_NAME - 16);
+
+    ctx.font = `400 13px ${BODY_FONT}`;
+    ctx.fillText(dur(it.d), B_DUR, textY);
+  });
+
+  return deliver(await canvasToBlob(canvas), filename, words);
 }

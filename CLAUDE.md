@@ -3832,3 +3832,22 @@ number rule (one to nine as words). Checked: less, more, on target, one point, 1
 Found by John sharing Trainchecker's new "Share this train" picture: on an iPhone, the WhatsApp contacts along the top of
 the share sheet send only the picture and link; the WhatsApp app icon keeps the sentence. Added to §17's test findings so
 it isn't chased as a bug. No app code changed. Re-copied to Trainchecker; the other tools get it with their next re-copy.
+
+## December 17th 2026: the Home Screen version shares instead of printing; live (branch `claude/charming-carson-oz9z09`, merged the same day; Claude Code)
+
+From Lightreader (John): a Home Screen app has no printing, so every Print button did nothing there. John agreed, and
+said to merge when happy: in the Home Screen version only (`isHomeScreenApp()`, new `src/lib/homeScreen.ts`:
+`display-mode: standalone` or Safari's `navigator.standalone`), (1) on Clock and List, Print is hidden and "Copy image"
+becomes "Share image", which opens the phone's share sheet (it can print, save or send the picture); (4) on Backtimer
+(standalone and Clockmaker's tab), Print becomes "Share list", a new picture of the list (`shareBacktimerImage()` in
+`exportImage.ts`: "Backtimer · out at 29:30", then Starts, Item, Dur in the order on screen, a start in the hour
+before in the accent colour); (5) the Guide's Print is hidden. `deliver()` shares when given words and in the Home
+Screen version, else copies or downloads as before. Words (drafts for John): "The Example clock (10:00), from
+Clockmaker." / "The Example clock as a list (10:00), from Clockmaker.", title "Clockmaker: Example", link
+clockmaker.baish.net; "A list backtimed to 29:30, from Backtimer.", title "Backtimer", link backtimer.baish.net. The
+clock's fonts are fetched ahead in the Home Screen version, so the share sheet opens soon after the tap (a phone
+only allows it then). Safari and computers unchanged. **Verified:** tsc, lint (one more warning of the known kind,
+for the new share icon in `icons.tsx`), checks (13), build; Chromium at 390px with touch, the Home Screen mode faked
+and the share sheet replaced by a recorder: Clock, List and Backtimer (standalone and tab) share their pictures and
+words, no Print anywhere; Safari mode and 1200px unchanged; no errors, no sideways scroll. **Couldn't check:** a real
+iPhone.

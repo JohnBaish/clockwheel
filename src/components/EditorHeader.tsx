@@ -3,7 +3,8 @@ import { useApp } from '../state/store';
 import { dur, hourBalance } from '../lib/time';
 import { songCount } from '../lib/clockStats';
 import { withTimes } from '../data/segments';
-import { copyClockImage, copyListImage } from '../lib/exportImage';
+import { clockFontFaces, copyClockImage, copyListImage, type Delivered } from '../lib/exportImage';
+import { isHomeScreenApp } from '../lib/homeScreen';
 import { IconPrint } from '../lib/icons';
 import { PINS_ENABLED } from '../config';
 import { useIsNarrow } from '../lib/responsive';
@@ -24,7 +25,13 @@ export function EditorHeader() {
   const anchors = clock.segments.filter((s) => s.pin).length;
   const songs = songCount(clock.segments, categories);
   const balance = hourBalance(total);
-  const [imageStatus, setImageStatus] = useState<'idle' | 'copied' | 'downloaded'>('idle');
+  const [imageStatus, setImageStatus] = useState<'idle' | Delivered>('idle');
+  // The Home Screen version can't print, so Print is hidden there and "Copy image" becomes "Share image", which opens
+  // the phone's share sheet (it can print, save or send the picture) (John, December 17th 2026).
+  const homeScreen = isHomeScreenApp();
+  // Fetch the clock's fonts ahead, so a tap on Share image reaches the share sheet quickly (a phone only opens it
+  // soon after a tap).
+  useEffect(() => { if (homeScreen) void clockFontFaces(); }, [homeScreen]);
   const nameInput = useRef<HTMLTextAreaElement | null>(null);
   const isNarrow = useIsNarrow(720);
 
@@ -54,9 +61,15 @@ export function EditorHeader() {
   const copyImage = async () => {
     try {
       const filename = `${slug(clock.name)}-${String(clock.hour).padStart(2, '0')}00`;
+      const hour = `${String(clock.hour).padStart(2, '0')}:00`;
+      const words = {
+        title: `Clockmaker: ${clock.name}`,
+        text: screen === 'clock' ? `The ${clock.name} clock (${hour}), from Clockmaker.` : `The ${clock.name} clock as a list (${hour}), from Clockmaker.`,
+        url: `${location.origin}/`,
+      };
       const result = screen === 'clock'
-        ? await copyClockImage(document.querySelector<SVGSVGElement>('#clock-face-svg')!, `${filename}.png`)
-        : await copyListImage(withTimes(clock.segments), clock, categories, `${filename}-list.png`);
+        ? await copyClockImage(document.querySelector<SVGSVGElement>('#clock-face-svg')!, `${filename}.png`, words)
+        : await copyListImage(withTimes(clock.segments), clock, categories, `${filename}-list.png`, words);
       setImageStatus(result);
       setTimeout(() => setImageStatus('idle'), 1500);
     } catch {
@@ -101,14 +114,16 @@ export function EditorHeader() {
         <span className="tag tag-neutral mono">{songs} song{songs === 1 ? '' : 's'}</span>
       </div>
       <div style={{ marginLeft: 'auto', display: 'flex', gap: 6, alignItems: 'center', flexWrap: 'wrap' }}>
-        <button
-          className="btn btn-ghost"
-          onClick={() => window.print()}
-          data-noprint="1"
-          style={{ color: 'var(--color-accent-700)' }}
-        >
-          <IconPrint size={15} />Print
-        </button>
+        {!homeScreen && (
+          <button
+            className="btn btn-ghost"
+            onClick={() => window.print()}
+            data-noprint="1"
+            style={{ color: 'var(--color-accent-700)' }}
+          >
+            <IconPrint size={15} />Print
+          </button>
+        )}
         <button
           className="btn btn-secondary"
           onClick={() => openClock(duplicateClock(clock.id))}
@@ -117,7 +132,7 @@ export function EditorHeader() {
           Duplicate
         </button>
         <button onClick={copyImage} className="btn btn-secondary" style={{ padding: '8px 16px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>
-          {imageStatus === 'copied' ? 'Copied!' : imageStatus === 'downloaded' ? 'Downloaded' : 'Copy image'}
+          {imageStatus === 'copied' ? 'Copied!' : imageStatus === 'downloaded' ? 'Downloaded' : homeScreen ? 'Share image' : 'Copy image'}
         </button>
         <button onClick={() => setScreen('lib')} className="btn btn-primary" style={{ padding: '8px 18px', fontSize: '13.5px', whiteSpace: 'nowrap' }}>Done</button>
       </div>

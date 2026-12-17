@@ -4,12 +4,14 @@ import { withBackTimes, normalizeOutTime } from '../data/backtimer';
 import { dur, parseDur, parseOutTime, wrapHour } from '../lib/time';
 import { useDragReorder } from '../lib/useDragReorder';
 import { useIsNarrow } from '../lib/responsive';
-import { IconGrip, IconPlus, IconTrash, IconArrowUpDown, IconPrint } from '../lib/icons';
+import { IconGrip, IconPlus, IconTrash, IconArrowUpDown, IconPrint, IconShare } from '../lib/icons';
 import { isBacktimerHost } from '../lib/hostMode';
 import { selectAllSoon, toColon } from '../lib/timeInput';
 import { flushSync } from 'react-dom';
 import { BacktimerWalkthrough } from '../components/BacktimerWalkthrough';
 import { downloadJson } from '../lib/download';
+import { isHomeScreenApp } from '../lib/homeScreen';
+import { shareBacktimerImage } from '../lib/exportImage';
 
 const NARROW = 720;
 
@@ -28,6 +30,16 @@ export function BacktimerScreen() {
   const computed = withBackTimes(seed, backtimer.outTime);
   const reversed = !!backtimer.reversed;
   const rows = reversed ? [...computed].reverse() : computed;
+  const homeScreen = isHomeScreenApp();
+  const shareList = () => {
+    const out = dur(normalizeOutTime(backtimer.outTime));
+    const stamp = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/London' }).format(new Date());
+    void shareBacktimerImage(rows, normalizeOutTime(backtimer.outTime), `backtimer-${stamp}.png`, {
+      title: 'Backtimer',
+      text: `A list backtimed to ${out}, from Backtimer.`,
+      url: 'https://backtimer.baish.net/',
+    }).catch(() => {});
+  };
   const total = seed.reduce((a, it) => a + it.d, 0);
   const isNarrow = useIsNarrow(NARROW);
   const [outDraft, setOutDraft] = useState<string | null>(null);
@@ -204,14 +216,28 @@ export function BacktimerScreen() {
             starts {dur(wrapHour(computed[computed.length - 1].start))} — in the hour before this one
           </span>
         )}
-        <button
-          className="btn btn-ghost"
-          onClick={() => window.print()}
-          data-noprint="1"
-          style={{ marginLeft: 'auto', color: 'var(--color-accent-700)' }}
-        >
-          <IconPrint size={15} />Print
-        </button>
+        {/* The Home Screen version can't print, so there the list is shared as a picture instead, through the phone's
+            share sheet, which can print, save or send it (John, December 17th 2026). */}
+        {homeScreen ? (
+          <button
+            className="btn btn-ghost"
+            onClick={shareList}
+            disabled={rows.length === 0}
+            data-noprint="1"
+            style={{ marginLeft: 'auto', color: 'var(--color-accent-700)' }}
+          >
+            <IconShare size={15} />Share list
+          </button>
+        ) : (
+          <button
+            className="btn btn-ghost"
+            onClick={() => window.print()}
+            data-noprint="1"
+            style={{ marginLeft: 'auto', color: 'var(--color-accent-700)' }}
+          >
+            <IconPrint size={15} />Print
+          </button>
+        )}
         {standalone && (
           <>
             <input ref={fileInput} type="file" accept="application/json,.json" onChange={handleImportFile} style={{ display: 'none' }} />

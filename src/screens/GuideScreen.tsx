@@ -1,3 +1,4 @@
+import { isHomeScreenApp } from '../lib/homeScreen';
 import type { ReactNode } from 'react';
 import { useApp } from '../state/store';
 import { IconPrint } from '../lib/icons';
@@ -76,14 +77,15 @@ export function GuideScreen() {
           <div className="card-kicker">Start here</div>
           <h2 style={{ margin: '1px 0 0', lineHeight: 1.05 }}>How to use Clockmaker</h2>
         </div>
-        <button
+        {/* Hidden in the Home Screen version, which can't print (December 17th 2026). */}
+        {!isHomeScreenApp() && <button
           className="btn btn-ghost"
           onClick={() => window.print()}
           data-noprint="1"
           style={{ marginLeft: 'auto', color: 'var(--color-accent-700)' }}
         >
           <IconPrint size={15} />Print
-        </button>
+        </button>}
       </div>
 
       <div className="card" style={{ maxWidth: 720, display: 'flex', flexDirection: 'column', gap: 'var(--space-4)', padding: 'var(--space-6)' }}>
