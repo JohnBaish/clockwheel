@@ -3851,3 +3851,5 @@ for the new share icon in `icons.tsx`), checks (13), build; Chromium at 390px wi
 and the share sheet replaced by a recorder: Clock, List and Backtimer (standalone and tab) share their pictures and
 words, no Print anywhere; Safari mode and 1200px unchanged; no errors, no sideways scroll. **Couldn't check:** a real
 iPhone.
+
+Then the branch was deleted with "Delete merged branches" (trial run first, then the real run), along with the merged `claude/friendly-cannon-t2wqin` (December 5th); `main` is the only branch.
